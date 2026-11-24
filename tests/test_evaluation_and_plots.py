@@ -125,3 +125,16 @@ def test_summarize_ablations():
         summary = summarize_ablations(json_path)
         assert "Component Ablation Suite" in summary
         assert "A1: No Privacy Penalty" in summary
+
+
+def test_dashboard_resources_loader():
+    """Verify that the dashboard initialization loads all surrogate models and policies."""
+    from dashboard.app import load_resources
+    res = load_resources()
+    expected_keys = {
+        "cfg", "artifact_root", "evidence_model", "privacy_estimator",
+        "gain_estimator", "static_gain", "static_risk", "fixed_policy"
+    }
+    assert expected_keys.issubset(set(res.keys()))
+    assert res["evidence_model"] is not None
+    assert res["privacy_estimator"] is not None

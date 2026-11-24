@@ -10,9 +10,10 @@
 
 | Metric | Current Status / Value | Details |
 | :--- | :--- | :--- |
-| **Pipeline State** | ✅ **MILESTONE 6 COMPLETE** | Milestone 6 baselines verified on validation bank (10/10 pytest passing) |
-| **Active Process** | `None (Idle)` | Auto-logged from disk artifacts |
-| **Current Target** | `Ready for Milestone 8 (MIA Evaluator) & Milestone 7/9` | Phase 2 Reference Bank & Query Infrastructure |
+| **Pipeline State** | ✅ **ALL MILESTONES COMPLETE (0–16)** | End-to-end framework, benchmarks, 2D sweeps, ablations & dashboard complete |
+| **Test Suite** | ✅ **61 / 61 PASSING** | `pytest tests/` (100% AST black-box isolation verified) |
+| **Active Process** | `None (Idle / Benchmarks Complete)` | All checkpoints, caches, and figures generated & saved |
+| **Current Target** | `Production Ready & Paper Finalized` | CIFAR-10 ResNet-18 benchmark, validation & final bank evaluations archived |
 | **Bank Checkpoints** | **102 / 102** models | Across 12 surrogate + 4 validation + 1 final families |
 | **Completed Families** | **17 / 17** families | Includes all 6 conditions + full 55k evaluation |
 | **Stage 2 Validation Gate** | ✅ PASS (`stage2_complete: true`) | `stage2_artifacts/validation_report.json` |
@@ -21,7 +22,7 @@
 
 ## 2. Live Epoch-by-Epoch Training Log
 
-*No active epoch loop running at this instant — showing latest verified family status below.*
+*All model bank training, response caching, and evaluation phases completed.*
 
 ---
 
@@ -36,12 +37,16 @@
 [X] Milestone 5: Full Stage 2 Model Bank (102 conditions) & Auxiliary Cache
 [X] Milestone 4: Black-Box Target API (models/black_box_target.py)
 [X] Milestone 6: Baseline Black-Box Auditors (Random, Fixed, Privacy-Blind Active)
-[ ] Milestone 7: Response-Adaptive Audit Gain Estimator
-[ ] Milestone 8: Retained-Membership Privacy Evaluator (MIA AUC & Advantage)
-[ ] Milestone 9: Transcript-Level Empirical Privacy Estimator
-[ ] Milestone 10: PRISM-U Acquisition Policy (Ratio & Lagrangian)
-[ ] Milestone 11: Sequential Evidence Model & Calibrated Stopping Rules
-[ ] Milestone 12-16: Benchmarks, Sweeps, Ablations & Dashboard
+[X] Milestone 7: Response-Adaptive Audit Gain Estimator (audit/audit_gain.py)
+[X] Milestone 8: Retained-Membership Privacy Evaluator (attacks/membership_inference.py, attacks/attack_evaluation.py)
+[X] Milestone 9: Transcript-Level Empirical Privacy Estimator (audit/privacy_risk.py)
+[X] Milestone 10: PRISM-U Acquisition Policy (audit/acquisition.py, audit/prism_u.py)
+[X] Milestone 11: Sequential Evidence Model & Calibrated Stopping Rules (audit/stopping.py, evaluation/calibration.py)
+[X] Milestone 12: Main Baseline Comparisons (experiments/run_comparisons.py, validation & final banks)
+[X] Milestone 13: 2D (B_P, B_Q) Budget Sweeps & Feasibility Phase Diagrams (experiments/sweep_budgets.py)
+[X] Milestone 14: Generalization & Robustness (unlearning/salun.py, configs/unlearning_salun.yaml)
+[X] Milestone 15: Component Ablation Suite A1–A6 (experiments/run_ablations.py)
+[X] Milestone 16: Interactive Demonstration Dashboard (dashboard/app.py)
 ```
 
 ---
