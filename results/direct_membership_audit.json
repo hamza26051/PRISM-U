@@ -1,0 +1,151 @@
+{
+  "scope_warning": "This is direct black-box membership inference on retained records. It is not PRISM-U's HC-vs-HN transcript proxy and does not estimate the privacy loss caused by a particular adaptive transcript.",
+  "models": {
+    "original": {
+      "model_file": "results\\probs_original_seed42.npz",
+      "protocol": {
+        "member_attack_train": "retain",
+        "nonmember_attack_train": "validation",
+        "member_attack_eval": "disjoint retain",
+        "nonmember_attack_eval": "official test",
+        "sample_size_per_class_per_partition": 5000,
+        "bootstrap_replicates": 2000,
+        "seed": 20261125,
+        "member_train_indices_sha256": "fd921d78a607d16a58a72988b970389bacb2e9b0331af4cc968356ecfd4ca397",
+        "member_eval_indices_sha256": "61e0a3660739ced92c38a0e9da29c51097fcd17e8cf11be3774a1993b4be2fec",
+        "nonmember_train_indices_sha256": "83a0f40c95b00995dbd62932b9eaf03408f2384e63e97b8a10d96008e3b9a19c",
+        "nonmember_eval_indices_sha256": "9eb326cb20dd43d6868c210588aadc0c83c8a82f8a22bac2484770f804a87a4e"
+      },
+      "attacks": [
+        {
+          "attack_name": "loss",
+          "auroc": 0.5365880000000001,
+          "advantage": 0.07317600000000013,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.524845189,
+          "ci_high": 0.5476289725000001
+        },
+        {
+          "attack_name": "entropy",
+          "auroc": 0.53195848,
+          "advantage": 0.06391696000000002,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.520453605,
+          "ci_high": 0.5429359300000001
+        },
+        {
+          "attack_name": "confidence",
+          "auroc": 0.53216906,
+          "advantage": 0.06433811999999994,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.520568248,
+          "ci_high": 0.5431626755
+        },
+        {
+          "attack_name": "margin",
+          "auroc": 0.53236192,
+          "advantage": 0.06472384000000009,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.520910672,
+          "ci_high": 0.543534341
+        },
+        {
+          "attack_name": "logistic_regression",
+          "auroc": 0.54165612,
+          "advantage": 0.08331223999999993,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.530660243,
+          "ci_high": 0.5519321
+        },
+        {
+          "attack_name": "mlp",
+          "auroc": 0.5308029599999999,
+          "advantage": 0.06160591999999987,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.5199674820000001,
+          "ci_high": 0.5421092000000001
+        }
+      ],
+      "max_auroc": 0.54165612
+    },
+    "retrain": {
+      "model_file": "results\\probs_retrain_seed42.npz",
+      "protocol": {
+        "member_attack_train": "retain",
+        "nonmember_attack_train": "validation",
+        "member_attack_eval": "disjoint retain",
+        "nonmember_attack_eval": "official test",
+        "sample_size_per_class_per_partition": 5000,
+        "bootstrap_replicates": 2000,
+        "seed": 20261125,
+        "member_train_indices_sha256": "fd921d78a607d16a58a72988b970389bacb2e9b0331af4cc968356ecfd4ca397",
+        "member_eval_indices_sha256": "61e0a3660739ced92c38a0e9da29c51097fcd17e8cf11be3774a1993b4be2fec",
+        "nonmember_train_indices_sha256": "83a0f40c95b00995dbd62932b9eaf03408f2384e63e97b8a10d96008e3b9a19c",
+        "nonmember_eval_indices_sha256": "9eb326cb20dd43d6868c210588aadc0c83c8a82f8a22bac2484770f804a87a4e"
+      },
+      "attacks": [
+        {
+          "attack_name": "loss",
+          "auroc": 0.5410613,
+          "advantage": 0.08212259999999993,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.5298514725,
+          "ci_high": 0.5519939295
+        },
+        {
+          "attack_name": "entropy",
+          "auroc": 0.53551072,
+          "advantage": 0.07102143999999999,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.52439738,
+          "ci_high": 0.546561601
+        },
+        {
+          "attack_name": "confidence",
+          "auroc": 0.5356563,
+          "advantage": 0.07131259999999995,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.5245658139999999,
+          "ci_high": 0.546754505
+        },
+        {
+          "attack_name": "margin",
+          "auroc": 0.5355642,
+          "advantage": 0.07112840000000009,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.5243698130000001,
+          "ci_high": 0.546718309
+        },
+        {
+          "attack_name": "logistic_regression",
+          "auroc": 0.5533082,
+          "advantage": 0.10661640000000006,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.542286088,
+          "ci_high": 0.5642537200000001
+        },
+        {
+          "attack_name": "mlp",
+          "auroc": 0.5302179200000001,
+          "advantage": 0.06043584000000024,
+          "n_members": 5000,
+          "n_nonmembers": 5000,
+          "ci_low": 0.519406854,
+          "ci_high": 0.541547103
+        }
+      ],
+      "max_auroc": 0.5533082
+    }
+  }
+}
