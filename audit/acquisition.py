@@ -77,3 +77,35 @@ class AdditiveAcquisitionScorer(AcquisitionScorer):
             effective_lambda = self.penalty_lambda
 
         return g - effective_lambda * r
+
+
+class RiskCappedAcquisitionScorer(AcquisitionScorer):
+    """Wraps a base AcquisitionScorer with a hard per-step risk ceiling.
+
+    Candidates with risk > max_step_risk are masked out (-inf) whenever at least
+    one candidate satisfies the cap; otherwise, scores fall back to -risks so the
+    lowest-risk candidate is selected.
+    """
+
+    def __init__(self, base_scorer: AcquisitionScorer, max_step_risk: float = 0.75) -> None:
+        self.base_scorer = base_scorer
+        self.max_step_risk = float(max_step_risk)
+
+    def score(
+        self,
+        gains: np.ndarray,
+        risks: np.ndarray,
+        step: int = 0,
+        remaining_privacy_budget: float = float("inf"),
+    ) -> np.ndarray:
+        r = np.asarray(risks, dtype=np.float64)
+        feasible = r <= self.max_step_risk
+        if not np.any(feasible):
+            return -r
+        base_scores = self.base_scorer.score(
+            gains=gains,
+            risks=risks,
+            step=step,
+            remaining_privacy_budget=remaining_privacy_budget,
+        )
+        return np.where(feasible, base_scores, -np.inf)

@@ -81,6 +81,8 @@ class StoppingConfig:
     privacy_budget: float = float("inf")  # Hard privacy budget cap B_P
     min_gain_delta: float = 1e-4          # Minimum gain threshold for continuation
     force_max_budget: bool = False        # If True, disable early stopping (ablation)
+    ood_threshold: Optional[float] = None # Optional OOD normalized CLR distance cap
+    ood_min_steps: int = 3                # Minimum queries before triggering OOD abstention
 
 
 class SequentialStoppingEngine:
@@ -120,6 +122,23 @@ class SequentialStoppingEngine:
 
             # 1. Early stopping checks (unless disabled by ablation)
             if not self.config.force_max_budget:
+                if (
+                    self.config.ood_threshold is not None
+                    and state.step >= self.config.ood_min_steps
+                    and state.ood_score > self.config.ood_threshold
+                ):
+                    return AuditResult(
+                        verdict="INCONCLUSIVE",
+                        reason="ood_target",
+                        queries_used=t,
+                        final_llr=float(state.llr),
+                        final_p_compliant=float(state.p_compliant),
+                        cumulative_leakage=float(cur_leakage),
+                        target_id=str(target.target_id),
+                        policy_name=policy_name,
+                        steps=steps,
+                        transcript=transcript,
+                    )
                 if state.llr >= self.config.theta_pass:
                     return AuditResult(
                         verdict="PASS",

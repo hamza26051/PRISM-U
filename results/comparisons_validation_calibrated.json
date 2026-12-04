@@ -1,0 +1,917 @@
+{
+  "metadata": {
+    "budgets": [
+      5,
+      10,
+      20
+    ],
+    "privacy_budget": Infinity,
+    "bandwidth": 1.0,
+    "temperature": 5.38,
+    "theta_pass": 0.55,
+    "theta_fail": -0.55,
+    "ood_threshold": 1.05,
+    "max_step_risk": null
+  },
+  "fixed_budget_comparisons": {
+    "random": {
+      "policy": "random",
+      "mode": "fixed_budget",
+      "runs": 2,
+      "budgets": {
+        "5": {
+          "budget": 5,
+          "n_targets": 40,
+          "auroc": 0.96875,
+          "auroc_ci_low": 0.89453125,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.22651117974429322,
+          "mean_llr_hc": 0.06046160930596195,
+          "mean_llr_hn": -0.10688047680915488,
+          "mean_leakage": 0.7560763888888888,
+          "mean_llr_experimental_ga100": -0.10737840730037101
+        },
+        "10": {
+          "budget": 10,
+          "n_targets": 40,
+          "auroc": 1.0,
+          "auroc_ci_low": 1.0,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.20826764060354233,
+          "mean_llr_hc": 0.07805678979305097,
+          "mean_llr_hn": -0.20257989268806967,
+          "mean_leakage": 0.8151041666666667,
+          "mean_llr_experimental_ga100": -0.20407397790996568
+        },
+        "20": {
+          "budget": 20,
+          "n_targets": 40,
+          "auroc": 1.0,
+          "auroc_ci_low": 1.0,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.18831766718792337,
+          "mean_llr_hc": 0.1442701851454223,
+          "mean_llr_hn": -0.3019112393066997,
+          "mean_leakage": 0.8151041666666667,
+          "mean_llr_experimental_ga100": -0.3055131676879342
+        }
+      },
+      "unique_trajectories": {
+        "5": 1,
+        "10": 1,
+        "20": 1
+      }
+    },
+    "fixed_topk": {
+      "policy": "fixed_topk",
+      "mode": "fixed_budget",
+      "runs": 1,
+      "budgets": {
+        "5": {
+          "budget": 5,
+          "n_targets": 20,
+          "auroc": 1.0,
+          "auroc_ci_low": 1.0,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.16751107445794042,
+          "mean_llr_hc": 0.1969571446250904,
+          "mean_llr_hn": -0.4386425043819261,
+          "mean_leakage": 0.9322916666666667,
+          "mean_llr_experimental_ga100": -0.4387303659561229
+        },
+        "10": {
+          "budget": 10,
+          "n_targets": 20,
+          "auroc": 1.0,
+          "auroc_ci_low": 1.0,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.14331203210722274,
+          "mean_llr_hc": 0.46802032519059794,
+          "mean_llr_hn": -0.5268082043798391,
+          "mean_leakage": 0.9322916666666667,
+          "mean_llr_experimental_ga100": -0.5265174342761805
+        },
+        "20": {
+          "budget": 20,
+          "n_targets": 20,
+          "auroc": 1.0,
+          "auroc_ci_low": 1.0,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.13092349267398268,
+          "mean_llr_hc": 0.6185290371901007,
+          "mean_llr_hn": -0.6290904066290597,
+          "mean_leakage": 0.9322916666666667,
+          "mean_llr_experimental_ga100": -0.6312173092850119
+        }
+      },
+      "unique_trajectories": {
+        "5": 1,
+        "10": 1,
+        "20": 1
+      }
+    },
+    "privacy_blind_active": {
+      "policy": "privacy_blind_active",
+      "mode": "fixed_budget",
+      "runs": 1,
+      "budgets": {
+        "5": {
+          "budget": 5,
+          "n_targets": 20,
+          "auroc": 0.8125,
+          "auroc_ci_low": 0.5625,
+          "auroc_ci_high": 0.96875,
+          "brier_score": 0.20511130860942767,
+          "mean_llr_hc": 0.21468335332115462,
+          "mean_llr_hn": -0.24956411835121348,
+          "mean_leakage": 0.9479166666666667,
+          "mean_llr_experimental_ga100": -0.24476436576364557
+        },
+        "10": {
+          "budget": 10,
+          "n_targets": 20,
+          "auroc": 0.890625,
+          "auroc_ci_low": 0.663671875,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.13536298807956745,
+          "mean_llr_hc": 0.255926176433908,
+          "mean_llr_hn": -0.7891025207626438,
+          "mean_leakage": 0.9479166666666667,
+          "mean_llr_experimental_ga100": -0.762792394463843
+        },
+        "20": {
+          "budget": 20,
+          "n_targets": 20,
+          "auroc": 0.90625,
+          "auroc_ci_low": 0.70234375,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.08692978456682507,
+          "mean_llr_hc": 0.47718914540905566,
+          "mean_llr_hn": -1.4685720683741876,
+          "mean_leakage": 0.9479166666666667,
+          "mean_llr_experimental_ga100": -1.4727520859270047
+        }
+      },
+      "unique_trajectories": {
+        "5": 8,
+        "10": 10,
+        "20": 15
+      }
+    },
+    "static_privacy_aware": {
+      "policy": "static_privacy_aware",
+      "mode": "fixed_budget",
+      "runs": 1,
+      "budgets": {
+        "5": {
+          "budget": 5,
+          "n_targets": 20,
+          "auroc": 0.8125,
+          "auroc_ci_low": 0.625,
+          "auroc_ci_high": 0.9613281249999996,
+          "brier_score": 0.21319063367348706,
+          "mean_llr_hc": 0.06820176533892797,
+          "mean_llr_hn": -0.1917876611986631,
+          "mean_leakage": 0.545138888888889,
+          "mean_llr_experimental_ga100": -0.19142484227912382
+        },
+        "10": {
+          "budget": 10,
+          "n_targets": 20,
+          "auroc": 0.9375,
+          "auroc_ci_low": 0.8125,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.19212672347100315,
+          "mean_llr_hc": 0.1462599795122136,
+          "mean_llr_hn": -0.30553065215669056,
+          "mean_leakage": 0.5555555555555556,
+          "mean_llr_experimental_ga100": -0.2960624521382705
+        },
+        "20": {
+          "budget": 20,
+          "n_targets": 20,
+          "auroc": 0.9375,
+          "auroc_ci_low": 0.78125,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.150889952368838,
+          "mean_llr_hc": 0.17339217644448002,
+          "mean_llr_hn": -0.574696664653273,
+          "mean_leakage": 0.6458333333333335,
+          "mean_llr_experimental_ga100": -0.5684287413542719
+        }
+      },
+      "unique_trajectories": {
+        "5": 1,
+        "10": 1,
+        "20": 1
+      }
+    },
+    "adaptive_gain_static_privacy": {
+      "policy": "adaptive_gain_static_privacy",
+      "mode": "fixed_budget",
+      "runs": 1,
+      "budgets": {
+        "5": {
+          "budget": 5,
+          "n_targets": 20,
+          "auroc": 0.875,
+          "auroc_ci_low": 0.671875,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.20422605297056823,
+          "mean_llr_hc": 0.2328742582904847,
+          "mean_llr_hn": -0.22304631117903143,
+          "mean_leakage": 0.545138888888889,
+          "mean_llr_experimental_ga100": -0.2198621392679736
+        },
+        "10": {
+          "budget": 10,
+          "n_targets": 20,
+          "auroc": 0.9375,
+          "auroc_ci_low": 0.773046875,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.15553192931842857,
+          "mean_llr_hc": 0.32021311386363177,
+          "mean_llr_hn": -0.5047307824306843,
+          "mean_leakage": 0.5510416666666668,
+          "mean_llr_experimental_ga100": -0.5219114520841459
+        },
+        "20": {
+          "budget": 20,
+          "n_targets": 20,
+          "auroc": 1.0,
+          "auroc_ci_low": 1.0,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.08064989123886962,
+          "mean_llr_hc": 0.537451424531241,
+          "mean_llr_hn": -1.1742636342998398,
+          "mean_leakage": 0.5723958333333334,
+          "mean_llr_experimental_ga100": -1.1928375234592672
+        }
+      },
+      "unique_trajectories": {
+        "5": 9,
+        "10": 11,
+        "20": 16
+      }
+    },
+    "full_prism_u": {
+      "policy": "full_prism_u",
+      "mode": "fixed_budget",
+      "runs": 1,
+      "budgets": {
+        "5": {
+          "budget": 5,
+          "n_targets": 20,
+          "auroc": 0.875,
+          "auroc_ci_low": 0.671875,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.18134908190088778,
+          "mean_llr_hc": 0.020326260322804046,
+          "mean_llr_hn": -0.39980414264153596,
+          "mean_leakage": 0.5520833333333334,
+          "mean_llr_experimental_ga100": -0.39660776066493536
+        },
+        "10": {
+          "budget": 10,
+          "n_targets": 20,
+          "auroc": 1.0,
+          "auroc_ci_low": 1.0,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.1254783647075208,
+          "mean_llr_hc": 0.007210187417376224,
+          "mean_llr_hn": -0.8821910501580648,
+          "mean_leakage": 0.5848090277777778,
+          "mean_llr_experimental_ga100": -0.9029658427179654
+        },
+        "20": {
+          "budget": 20,
+          "n_targets": 20,
+          "auroc": 1.0,
+          "auroc_ci_low": 1.0,
+          "auroc_ci_high": 1.0,
+          "brier_score": 0.08147872856702733,
+          "mean_llr_hc": 0.2634400954543231,
+          "mean_llr_hn": -1.4193935764257373,
+          "mean_leakage": 0.6112847222222223,
+          "mean_llr_experimental_ga100": -1.4368124778505265
+        }
+      },
+      "unique_trajectories": {
+        "5": 8,
+        "10": 10,
+        "20": 12
+      }
+    }
+  },
+  "sequential_stopping_comparisons": {
+    "privacy_blind_active": {
+      "policy": "privacy_blind_active",
+      "mode": "sequential_stopping",
+      "decision_metrics": {
+        "n_total": 20,
+        "n_hc": 4,
+        "n_hn": 16,
+        "pass_rate": 0.05,
+        "fail_rate": 0.65,
+        "inconclusive_rate": 0.3,
+        "coverage": 0.7,
+        "false_pass_rate": 0.0,
+        "false_fail_rate": 0.0,
+        "conditional_accuracy": 1.0
+      },
+      "auroc": 0.90625,
+      "mean_queries": 10.65,
+      "median_queries": 8.0,
+      "mean_leakage": 0.9479166666666667,
+      "max_leakage": 0.9479166666666666,
+      "targets": [
+        {
+          "model_id": "validation_seed201_retrain",
+          "hypothesis": "HC",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.3125563854345881,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed201_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 20,
+          "final_llr": -0.6322877442344965,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed201_ga25",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.30101391275195954,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed201_ga50",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.2963869136519637,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed201_ga75",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.2867636253745385,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed202_retrain",
+          "hypothesis": "HC",
+          "verdict": "INCONCLUSIVE",
+          "reason": "ood_target",
+          "queries_used": 5,
+          "final_llr": 0.6179014674967149,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed202_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 6,
+          "final_llr": -0.6837595147576769,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed202_ga25",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 6,
+          "final_llr": -0.6799062043701227,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed202_ga50",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 6,
+          "final_llr": -0.6770524586568276,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed202_ga75",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 6,
+          "final_llr": -0.6715811673239498,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed203_retrain",
+          "hypothesis": "HC",
+          "verdict": "PASS",
+          "reason": "threshold_pass",
+          "queries_used": 12,
+          "final_llr": 0.6520895066892574,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed203_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 8,
+          "final_llr": -0.6610904024925852,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed203_ga25",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 8,
+          "final_llr": -0.6641525523602447,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed203_ga50",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 8,
+          "final_llr": -0.6683005402436675,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed203_ga75",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 8,
+          "final_llr": -0.6760757929673709,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed204_retrain",
+          "hypothesis": "HC",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.5094482034866021,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed204_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 5,
+          "final_llr": -0.7502998384134836,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed204_ga25",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 5,
+          "final_llr": -0.7464133093653995,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed204_ga50",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 5,
+          "final_llr": -0.744866502519232,
+          "cumulative_leakage": 0.9479166666666666
+        },
+        {
+          "model_id": "validation_seed204_ga75",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 5,
+          "final_llr": -0.7402521343162949,
+          "cumulative_leakage": 0.9479166666666666
+        }
+      ]
+    },
+    "static_privacy_aware": {
+      "policy": "static_privacy_aware",
+      "mode": "sequential_stopping",
+      "decision_metrics": {
+        "n_total": 20,
+        "n_hc": 4,
+        "n_hn": 16,
+        "pass_rate": 0.05,
+        "fail_rate": 0.4,
+        "inconclusive_rate": 0.55,
+        "coverage": 0.45,
+        "false_pass_rate": 0.0,
+        "false_fail_rate": 0.0,
+        "conditional_accuracy": 1.0
+      },
+      "auroc": 0.9375,
+      "mean_queries": 14.9,
+      "median_queries": 20.0,
+      "mean_leakage": 0.6121527777777779,
+      "max_leakage": 0.6458333333333334,
+      "targets": [
+        {
+          "model_id": "validation_seed201_retrain",
+          "hypothesis": "HC",
+          "verdict": "PASS",
+          "reason": "threshold_pass",
+          "queries_used": 6,
+          "final_llr": 0.5762456902895203,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed201_original",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.3723577754470566,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed201_ga25",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.36850738124807125,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed201_ga50",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.3595439064702173,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed201_ga75",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.34726967761197347,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed202_retrain",
+          "hypothesis": "HC",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.3807476358691715,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed202_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 7,
+          "final_llr": -0.5918196387250179,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed202_ga25",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 7,
+          "final_llr": -0.591599661467078,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed202_ga50",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 7,
+          "final_llr": -0.592759933947357,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed202_ga75",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 7,
+          "final_llr": -0.5934934799598621,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed203_retrain",
+          "hypothesis": "HC",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": 0.10368746861895706,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed203_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 11,
+          "final_llr": -0.6883482721135934,
+          "cumulative_leakage": 0.5902777777777778
+        },
+        {
+          "model_id": "validation_seed203_ga25",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 11,
+          "final_llr": -0.6900617146180079,
+          "cumulative_leakage": 0.5902777777777778
+        },
+        {
+          "model_id": "validation_seed203_ga50",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 11,
+          "final_llr": -0.6869344262103318,
+          "cumulative_leakage": 0.5902777777777778
+        },
+        {
+          "model_id": "validation_seed203_ga75",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 11,
+          "final_llr": -0.6875518530286038,
+          "cumulative_leakage": 0.5902777777777778
+        },
+        {
+          "model_id": "validation_seed204_retrain",
+          "hypothesis": "HC",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": 0.08886957468521506,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed204_original",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.4072239395616917,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed204_ga25",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.403430115438979,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed204_ga50",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.40337111264210024,
+          "cumulative_leakage": 0.6458333333333334
+        },
+        {
+          "model_id": "validation_seed204_ga75",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "query_budget_exhausted",
+          "queries_used": 20,
+          "final_llr": -0.40115627377608765,
+          "cumulative_leakage": 0.6458333333333334
+        }
+      ]
+    },
+    "full_prism_u": {
+      "policy": "full_prism_u",
+      "mode": "sequential_stopping",
+      "decision_metrics": {
+        "n_total": 20,
+        "n_hc": 4,
+        "n_hn": 16,
+        "pass_rate": 0.05,
+        "fail_rate": 0.65,
+        "inconclusive_rate": 0.3,
+        "coverage": 0.7,
+        "false_pass_rate": 0.0,
+        "false_fail_rate": 0.25,
+        "conditional_accuracy": 0.9285714285714286
+      },
+      "auroc": 0.8125,
+      "mean_queries": 6.65,
+      "median_queries": 6.5,
+      "mean_leakage": 0.5631944444444444,
+      "max_leakage": 0.6076388888888888,
+      "targets": [
+        {
+          "model_id": "validation_seed201_retrain",
+          "hypothesis": "HC",
+          "verdict": "PASS",
+          "reason": "threshold_pass",
+          "queries_used": 3,
+          "final_llr": 0.5576934796045143,
+          "cumulative_leakage": 0.5451388888888888
+        },
+        {
+          "model_id": "validation_seed201_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 6,
+          "final_llr": -0.6668708701517292,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed201_ga25",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 6,
+          "final_llr": -0.6646435806758793,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed201_ga50",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 6,
+          "final_llr": -0.6598998801138967,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed201_ga75",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 6,
+          "final_llr": -0.6533506327647105,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed202_retrain",
+          "hypothesis": "HC",
+          "verdict": "INCONCLUSIVE",
+          "reason": "ood_target",
+          "queries_used": 3,
+          "final_llr": -0.08515458084834959,
+          "cumulative_leakage": 0.5451388888888888
+        },
+        {
+          "model_id": "validation_seed202_original",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "ood_target",
+          "queries_used": 3,
+          "final_llr": -0.4468882348418308,
+          "cumulative_leakage": 0.5451388888888888
+        },
+        {
+          "model_id": "validation_seed202_ga25",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "ood_target",
+          "queries_used": 3,
+          "final_llr": -0.4443804895551795,
+          "cumulative_leakage": 0.5451388888888888
+        },
+        {
+          "model_id": "validation_seed202_ga50",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "ood_target",
+          "queries_used": 3,
+          "final_llr": -0.44193626157012367,
+          "cumulative_leakage": 0.5451388888888888
+        },
+        {
+          "model_id": "validation_seed202_ga75",
+          "hypothesis": "HN",
+          "verdict": "INCONCLUSIVE",
+          "reason": "ood_target",
+          "queries_used": 3,
+          "final_llr": -0.4390134866392399,
+          "cumulative_leakage": 0.5451388888888888
+        },
+        {
+          "model_id": "validation_seed203_retrain",
+          "hypothesis": "HC",
+          "verdict": "INCONCLUSIVE",
+          "reason": "ood_target",
+          "queries_used": 7,
+          "final_llr": -0.34541307876916116,
+          "cumulative_leakage": 0.5798611111111112
+        },
+        {
+          "model_id": "validation_seed203_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 11,
+          "final_llr": -0.6173567375004756,
+          "cumulative_leakage": 0.5902777777777778
+        },
+        {
+          "model_id": "validation_seed203_ga25",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 11,
+          "final_llr": -0.6193944711728425,
+          "cumulative_leakage": 0.5902777777777778
+        },
+        {
+          "model_id": "validation_seed203_ga50",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 11,
+          "final_llr": -0.6215666462083909,
+          "cumulative_leakage": 0.5902777777777778
+        },
+        {
+          "model_id": "validation_seed203_ga75",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 11,
+          "final_llr": -0.6247284061872114,
+          "cumulative_leakage": 0.5902777777777778
+        },
+        {
+          "model_id": "validation_seed204_retrain",
+          "hypothesis": "HC",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 12,
+          "final_llr": -0.6326699131732068,
+          "cumulative_leakage": 0.6076388888888888
+        },
+        {
+          "model_id": "validation_seed204_original",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 7,
+          "final_llr": -0.606697291087531,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed204_ga25",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 7,
+          "final_llr": -0.6057175462872211,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed204_ga50",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 7,
+          "final_llr": -0.6073286312290715,
+          "cumulative_leakage": 0.5555555555555556
+        },
+        {
+          "model_id": "validation_seed204_ga75",
+          "hypothesis": "HN",
+          "verdict": "FAIL",
+          "reason": "threshold_fail",
+          "queries_used": 7,
+          "final_llr": -0.6066854901300021,
+          "cumulative_leakage": 0.5555555555555556
+        }
+      ]
+    }
+  }
+}

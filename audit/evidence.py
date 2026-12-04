@@ -39,6 +39,7 @@ class EvidenceState:
     p_noncompliant: float
     log_post_hc: np.ndarray
     log_post_hn: np.ndarray
+    ood_score: float = 0.0
 
 
 class SurrogateEvidenceModel:
@@ -54,6 +55,7 @@ class SurrogateEvidenceModel:
         hc_probs: np.ndarray,
         hn_probs: np.ndarray,
         bandwidth: float = 1.0,
+        temperature: float = 1.0,
         prior_hc: float = 0.5,
         access_mode: str = "probabilities",
         use_clr: bool = True,
@@ -64,9 +66,12 @@ class SurrogateEvidenceModel:
             raise ValueError("prior_hc must be in (0, 1)")
         if bandwidth <= 0.0:
             raise ValueError("bandwidth must be > 0")
+        if temperature <= 0.0:
+            raise ValueError("temperature must be > 0")
 
         self.access_mode = str(access_mode)
         self.bandwidth = float(bandwidth)
+        self.temperature = float(temperature)
         self.prior_hc = float(prior_hc)
         self.use_clr = bool(use_clr)
 
@@ -96,6 +101,7 @@ class SurrogateEvidenceModel:
         cache_path,
         *,
         bandwidth: Optional[float] = None,
+        temperature: float = 1.0,
         prior_hc: float = 0.5,
         access_mode: str = "probabilities",
         use_clr: bool = True,
@@ -127,6 +133,7 @@ class SurrogateEvidenceModel:
             hc_probs=hc_probs,
             hn_probs=hn_probs,
             bandwidth=float(bandwidth),
+            temperature=float(temperature),
             prior_hc=prior_hc,
             access_mode=access_mode,
             use_clr=use_clr,
@@ -222,24 +229,38 @@ class SurrogateEvidenceModel:
         return to_clr(vec) if self.use_clr else vec
 
     def step_log_likelihoods(self, query_id: int, response: np.ndarray | int) -> tuple[np.ndarray, np.ndarray]:
-        """Compute log P(r | x_q, m) up to a constant across all H_C and H_N reference models."""
+        """Compute log P(r | x_q, m) / T up to a constant across all H_C and H_N reference models."""
         if self.access_mode == "top1":
             pred = int(np.asarray(response).item())
-            ll_hc = np.log(self.hc_repr[:, query_id, pred]) / self.bandwidth
-            ll_hn = np.log(self.hn_repr[:, query_id, pred]) / self.bandwidth
+            ll_hc = np.log(self.hc_repr[:, query_id, pred]) / (self.bandwidth * self.temperature)
+            ll_hn = np.log(self.hn_repr[:, query_id, pred]) / (self.bandwidth * self.temperature)
             return ll_hc, ll_hn
 
         obs = self._encode_response(response)
         diff_hc = self.hc_repr[:, query_id, :] - obs[None, :]
         diff_hn = self.hn_repr[:, query_id, :] - obs[None, :]
-        scale = 2.0 * (self.bandwidth ** 2) * self.num_classes
+        scale = 2.0 * (self.bandwidth ** 2) * self.num_classes * self.temperature
         ll_hc = -np.sum(diff_hc ** 2, axis=1) / scale
         ll_hn = -np.sum(diff_hn ** 2, axis=1) / scale
         return ll_hc, ll_hn
 
+    def step_ood_distance(self, query_id: int, response: np.ndarray | int) -> float:
+        """Compute normalized minimum squared CLR distance to the nearest surrogate model."""
+        if self.access_mode == "top1":
+            return 0.0
+        obs = self._encode_response(response)
+        diff_hc = self.hc_repr[:, query_id, :] - obs[None, :]
+        diff_hn = self.hn_repr[:, query_id, :] - obs[None, :]
+        min_sq = min(
+            float(np.min(np.sum(diff_hc ** 2, axis=1))),
+            float(np.min(np.sum(diff_hn ** 2, axis=1))),
+        )
+        return min_sq / float(self.num_classes)
+
     def update(self, state: EvidenceState, query_id: int, response: np.ndarray | int) -> EvidenceState:
-        """Update posterior model weights and LLR after observing (query_id, response)."""
+        """Update posterior model weights, LLR, and running OOD score after observing (query_id, response)."""
         ll_hc, ll_hn = self.step_log_likelihoods(query_id, response)
+        step_ood = self.step_ood_distance(query_id, response)
         unnorm_hc = state.log_post_hc + ll_hc
         unnorm_hn = state.log_post_hn + ll_hn
 
@@ -252,14 +273,17 @@ class SurrogateEvidenceModel:
         llr = float(log_z_hc - log_z_hn)
         p_hc = float(np.exp(log_z_hc - log_z_total))
         p_hn = float(np.exp(log_z_hn - log_z_total))
+        new_step = state.step + 1
+        new_ood = (state.ood_score * state.step + step_ood) / float(new_step)
 
         return EvidenceState(
-            step=state.step + 1,
+            step=new_step,
             llr=llr,
             p_compliant=p_hc,
             p_noncompliant=p_hn,
             log_post_hc=log_post_hc,
             log_post_hn=log_post_hn,
+            ood_score=new_ood,
         )
 
     def score_transcript(self, query_ids: list[int], responses: np.ndarray) -> EvidenceState:

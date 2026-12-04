@@ -42,7 +42,15 @@ class AdaptivePosteriorGainEstimator:
         G_t(x | tau_t) = H(P(H | tau_t)) - E_{r ~ P(R_x | tau_t)} [ H(P(H | tau_t, x, r)) ]
     """
 
-    def __init__(self, evidence_model: SurrogateEvidenceModel, chunk_size: int = 1024) -> None:
+    def __init__(
+        self,
+        evidence_model: SurrogateEvidenceModel,
+        chunk_size: int = 1024,
+        *,
+        likelihood_temperature: float = 1.0,
+    ) -> None:
+        if not np.isfinite(likelihood_temperature) or likelihood_temperature <= 0:
+            raise ValueError("likelihood_temperature must be finite and positive")
         self.model = evidence_model
         self.chunk_size = int(chunk_size)
         self.n_hc = evidence_model.n_hc
@@ -53,13 +61,14 @@ class AdaptivePosteriorGainEstimator:
             norms2 = np.sum(repr_all ** 2, axis=2).T  # [C, M]
             dot = np.einsum("mck,jck->cmj", repr_all, repr_all)  # [C, M, M]
             dist2 = np.maximum(0.0, norms2[:, :, None] + norms2[:, None, :] - 2.0 * dot)
-            scale = 2.0 * (evidence_model.bandwidth ** 2) * evidence_model.num_classes
+            scale = 2.0 * (evidence_model.bandwidth ** 2) * evidence_model.num_classes * likelihood_temperature
             self._ll_mat = (-dist2 / scale).astype(np.float32)  # [C, M, M]
             self._probs_cqk = None
         else:
             probs_all = np.concatenate([evidence_model.hc_repr, evidence_model.hn_repr], axis=0)  # [M, C, K]
             self._probs_cqk = np.transpose(probs_all, (1, 0, 2)).astype(np.float32)  # [C, M, K]
-            self._ll_mat = (np.log(self._probs_cqk) / evidence_model.bandwidth).astype(np.float32)
+            scale = evidence_model.bandwidth * likelihood_temperature
+            self._ll_mat = (np.log(self._probs_cqk) / scale).astype(np.float32)
 
     def score_candidates(self, state: EvidenceState, candidate_ids: Sequence[int]) -> np.ndarray:
         """Compute G_t(x | tau_t) for every candidate query_id in candidate_ids."""

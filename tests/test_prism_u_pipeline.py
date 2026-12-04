@@ -4,7 +4,11 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from audit.acquisition import AdditiveAcquisitionScorer, RatioAcquisitionScorer
+from audit.acquisition import (
+    AdditiveAcquisitionScorer,
+    RatioAcquisitionScorer,
+    RiskCappedAcquisitionScorer,
+)
 from audit.evidence import SurrogateEvidenceModel
 from audit.prism_u import (
     AdaptiveGainStaticPrivacyPolicy,
@@ -286,3 +290,62 @@ class TestSequentialStoppingEngine:
         assert "verdict" in d
         assert "queries_used" in d
         assert "steps" in d
+
+    def test_temperature_scaling_reduces_llr_magnitude(self):
+        ev_raw = _make_synthetic_surrogate()
+        ev_temp = SurrogateEvidenceModel(
+            hc_probs=ev_raw.hc_probs,
+            hn_probs=ev_raw.hn_probs,
+            bandwidth=ev_raw.bandwidth,
+            temperature=5.0,
+        )
+        ll_hc_raw, ll_hn_raw = ev_raw.step_log_likelihoods(0, ev_raw.hc_probs[0, 0])
+        ll_hc_temp, ll_hn_temp = ev_temp.step_log_likelihoods(0, ev_raw.hc_probs[0, 0])
+        assert np.allclose(ll_hc_temp, ll_hc_raw / 5.0, rtol=1e-6)
+        assert np.allclose(ll_hn_temp, ll_hn_raw / 5.0, rtol=1e-6)
+        s_raw = ev_raw.update(ev_raw.initial_state(), 0, ev_raw.hc_probs[0, 0])
+        s_temp = ev_temp.update(ev_temp.initial_state(), 0, ev_raw.hc_probs[0, 0])
+        assert 0.0 < s_temp.llr < s_raw.llr
+        assert np.isclose(s_temp.llr, s_raw.llr / 5.0, rtol=0.05)
+
+    def test_engine_abstains_on_ood_target(self):
+        ev = _make_synthetic_surrogate()
+        # Uniform / collapsed target far from both HC and HN informative queries
+        ood_probs = np.full_like(ev.hc_probs[0], 1.0 / ev.num_classes)
+        ood_probs[:, -1] = 0.99
+        ood_probs[:, :-1] = 0.01 / (ev.num_classes - 1)
+        t = CachedBlackBoxTarget(
+            prob_matrix=ood_probs,
+            target_id="ood_collapsed",
+            query_budget=10,
+            query_indices=list(range(30)),
+        )
+        pol = PRISMUPolicy(pool_size=30, evidence_model=ev)
+        engine = SequentialStoppingEngine(
+            evidence_model=ev,
+            config=StoppingConfig(
+                theta_pass=50.0,
+                theta_fail=-50.0,
+                query_budget=10,
+                ood_threshold=0.5,
+                ood_min_steps=3,
+            ),
+        )
+        res = engine.run_audit(target=t, policy=pol)
+        assert res.verdict == "INCONCLUSIVE"
+        assert res.reason == "ood_target"
+        assert res.queries_used == 3
+
+    def test_risk_capped_acquisition_scorer(self):
+        base = RatioAcquisitionScorer()
+        capped = RiskCappedAcquisitionScorer(base_scorer=base, max_step_risk=0.75)
+        gains = np.array([1.0, 0.5, 0.2])
+        risks = np.array([0.93, 0.70, 0.60])
+        scores = capped.score(gains, risks)
+        assert scores[0] == -np.inf
+        assert np.argmax(scores) == 1
+
+        # Fallback to lowest risk when all exceed cap
+        all_high = np.array([0.95, 0.85, 0.90])
+        fallback = capped.score(gains, all_high)
+        assert np.argmax(fallback) == 1

@@ -29,6 +29,7 @@ os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "prism_u
 
 import numpy as np
 
+from audit.acquisition import AdditiveAcquisitionScorer, RiskCappedAcquisitionScorer
 from audit.audit_gain import AdaptivePosteriorGainEstimator, PrivacyBlindActivePolicy, StaticJSGainEstimator
 from audit.baseline_auditors import run_baseline_audit
 from audit.evidence import SurrogateEvidenceModel
@@ -53,6 +54,11 @@ def parse_args():
     p.add_argument("--target-bank", choices=["validation", "final"], default="validation")
     p.add_argument("--budgets", nargs="+", type=int, default=[5, 10, 20, 40, 80])
     p.add_argument("--privacy-budget", type=float, default=float("inf"))
+    p.add_argument("--temperature", type=float, default=5.38)
+    p.add_argument("--theta-pass", type=float, default=0.55)
+    p.add_argument("--theta-fail", type=float, default=-0.55)
+    p.add_argument("--ood-threshold", type=float, default=1.05)
+    p.add_argument("--max-step-risk", type=float, default=None)
     p.add_argument("--random-seeds", type=int, default=5)
     p.add_argument("--output-json", default="results/comparisons_validation.json")
     return p.parse_args()
@@ -236,8 +242,17 @@ def main():
     evidence_model = SurrogateEvidenceModel.from_surrogate_cache(
         surrogate_cache,
         bandwidth=None,
+        temperature=args.temperature,
     )
-    print(f"Calibrated bandwidth: {evidence_model.bandwidth:.3f}", flush=True)
+    print(
+        f"Calibrated bandwidth: {evidence_model.bandwidth:.3f}, "
+        f"temperature: {evidence_model.temperature:.3f}",
+        flush=True,
+    )
+
+    prism_scorer = AdditiveAcquisitionScorer(penalty_lambda=1.0)
+    if args.max_step_risk is not None:
+        prism_scorer = RiskCappedAcquisitionScorer(prism_scorer, max_step_risk=args.max_step_risk)
 
     privacy_estimator = TranscriptPrivacyEstimator.from_evidence_model(
         evidence_model, fast_mode=True
@@ -253,6 +268,11 @@ def main():
             "budgets": budgets,
             "privacy_budget": args.privacy_budget,
             "bandwidth": evidence_model.bandwidth,
+            "temperature": evidence_model.temperature,
+            "theta_pass": args.theta_pass,
+            "theta_fail": args.theta_fail,
+            "ood_threshold": args.ood_threshold,
+            "max_step_risk": args.max_step_risk,
         },
         "fixed_budget_comparisons": {},
         "sequential_stopping_comparisons": {},
@@ -342,6 +362,7 @@ def main():
             privacy_budget=args.privacy_budget,
             privacy_estimator=privacy_estimator,
             gain_estimator=gain_est,
+            scorer=prism_scorer,
             penalty_lambda=1.0,
             pre_filter_k=50,
         ),
@@ -355,16 +376,17 @@ def main():
     # Sequential stopping evaluations
     print("\nRunning Sequential Stopping evaluations...", flush=True)
     stop_cfg = StoppingConfig(
-        theta_pass=2.944,
-        theta_fail=-2.944,
+        theta_pass=args.theta_pass,
+        theta_fail=args.theta_fail,
         query_budget=max(budgets),
         privacy_budget=args.privacy_budget,
+        ood_threshold=args.ood_threshold if args.ood_threshold and args.ood_threshold > 0 else None,
     )
 
     for pol_key, name, make_pol in [
         ("privacy_blind_active", "privacy_blind_active", lambda ps: PrivacyBlindActivePolicy(ps, evidence_model, gain_est)),
         ("static_privacy_aware", "static_privacy_aware", lambda ps: StaticPrivacyAwarePolicy(ps, evidence_model, 1.0, static_gain, static_risk)),
-        ("full_prism_u", "full_prism_u", lambda ps: PRISMUPolicy(ps, evidence_model, args.privacy_budget, privacy_estimator, gain_est, penalty_lambda=1.0, pre_filter_k=50)),
+        ("full_prism_u", "full_prism_u", lambda ps: PRISMUPolicy(ps, evidence_model, args.privacy_budget, privacy_estimator, gain_est, scorer=prism_scorer, penalty_lambda=1.0, pre_filter_k=50)),
     ]:
         print(f"Sequential stopping for {name}...", flush=True)
         out_data["sequential_stopping_comparisons"][pol_key] = run_sequential_stopping_eval(

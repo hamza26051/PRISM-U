@@ -741,3 +741,56 @@ Evaluated across 25 parameter configurations ($B_P \in \{0.55, 0.60, 0.70, 0.90,
   - Interactive dual-axis visualization of LLR trajectory vs. decision thresholds, and cumulative retained-set privacy leakage vs. privacy budget cap.
   - Detailed audit step logs and decision reason tracking.
 - **Launch Command:** `streamlit run dashboard/app.py`
+
+---
+
+## 26. Temperature consistency and sequential abstention
+
+**Protocol recorded before execution.** Hypothesis: using the same temperature for actual evidence updates and simulated query outcomes improves sequential decisions relative to the current mismatch. The primary comparison is false FAIL and false PASS counts at the same query cap, with coverage and mean queries reported alongside them.
+
+- Compare evidence/gain temperatures `(1.0, 1.0)`, `(5.38, 1.0)`, and `(5.38, 5.38)` on the full PRISM-U policy. Hold the existing additive scorer, 50-query prefilter, and fast risk estimator fixed. Use an unbounded risk budget and leave the optional per-step filter disabled, matching the prior temperature run.
+- Use surrogate seeds 101–112 and development validation seeds 201–204. Score 4 compliant retrains and 16 noncompliant targets. Exclude GA100 from binary metrics and leave seed 42 outside this run.
+- Evaluate fixed query prefixes at 5, 10, and 20 queries. At each cap run sequential stopping with the existing LLR thresholds `+0.55` and `−0.55`, first without the out-of-distribution check, then with its existing threshold `1.05` after at least 3 queries. These values are held fixed across arms and are not re-estimated in this experiment.
+- Report fixed-budget AUROC and risk proxy, sequential counts and mean queries, and per-target results grouped by seed. Use the previously evaluated bank for a development ablation only.
+
+**Results, December 3, 2026.** Consistent temperature scaling did not improve sequential reliability at the preset thresholds. It altered the 20-query trajectories for all 20 targets and lowered the risk proxy, while losing discrimination and producing more false FAILs than the current configuration at 10 and 20 queries.
+
+Fixed-budget cells are AUROC / mean risk proxy.
+
+| Evidence/gain temperatures | 5 queries | 10 queries | 20 queries |
+| --- | ---: | ---: | ---: |
+| 1.00 / 1.00 | 0.9375 / 0.5566 | 0.8438 / 0.5594 | 0.8750 / 0.5702 |
+| 5.38 / 1.00 | 0.8750 / 0.5521 | 1.0000 / 0.5848 | 1.0000 / 0.6113 |
+| 5.38 / 5.38 | 0.6094 / 0.5458 | 0.8281 / 0.5580 | 0.8125 / 0.5834 |
+
+Sequential cells are decisions out of 20 / false FAILs out of 4 compliant targets / mean queries. All 18 settings recorded zero false PASSes out of 16 noncompliant targets.
+
+| Evidence/gain temperatures | Query cap | OOD off | OOD on |
+| --- | ---: | ---: | ---: |
+| 1.00 / 1.00 | 5, 10, and 20 | 20 / 2 / 2.05 | 19 / 2 / 2.05 |
+| 5.38 / 1.00 | 5 | 5 / 0 / 4.80 | 1 / 0 / 4.40 |
+| 5.38 / 1.00 | 10 | 13 / 0 / 7.15 | 9 / 0 / 6.35 |
+| 5.38 / 1.00 | 20 | 19 / 1 / 8.40 | 14 / 1 / 6.65 |
+| 5.38 / 5.38 | 5 | 0 / 0 / 5.00 | 0 / 0 / 5.00 |
+| 5.38 / 5.38 | 10 | 15 / 2 / 8.10 | 15 / 2 / 8.10 |
+| 5.38 / 5.38 | 20 | 20 / 3 / 8.40 | 20 / 3 / 8.40 |
+
+With the current temperatures and OOD disabled, compliant seed decisions at 20 queries were 201 PASS, 202 INCONCLUSIVE, 203 PASS, and 204 false FAIL. OOD abstention changed seed 203 to INCONCLUSIVE, leaving the false FAIL on seed 204. Consistent scaling issued a PASS to seed 201 and falsely failed seeds 202–204 with either OOD setting. At five queries, the consistent arm abstained on every target, so conditional accuracy is undefined. Across these settings, enabling OOD never changed the observed false verdict counts. Thresholds were fixed across configurations, so the result describes performance at these operating points; the four previously used seeds provide development evidence.
+
+Reproduced all three December 1 fixed-budget AUROC/risk pairs and the 20 sequential target rows, including decision, stop reason, query count, LLR, and risk, for the current configuration at the 20-query cap with OOD enabled. Independently recomputed AUROC from all 64 compliant/noncompliant score pairs per arm and budget and checked every decision count against the per-target rows. The test suite passed 67/67.
+
+Reproduce from the repository root in PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe experiments\run_temperature_ablation.py --output 'C:\Users\23K-0068\.codex\visualizations\2026\11\25\01a21129-2a07-7f23-8ea4-faaf82e30c79\temperature_ablation.json'
+```
+
+Choose any writable output directory on another machine. The runner writes an adjacent `temperature_ablation_progress.log`. The JSON contains every per-target row, reference revision `a4b0cc8`, and SHA-256 hashes of the working-tree code and response banks. The first run finished computing the trajectories but could not serialize undefined conditional accuracy. The successful retry records it as JSON `null` and writes results after each configuration.
+
+## 27. Fresh-seed replication
+
+Training started on December 3, 2026 on the RTX 4000 Ada. The five new training seeds are 205–209. The primary comparison uses a 10-query cap, evidence temperature 5.38, acquisition temperature 1.0, LLR thresholds ±0.55, and OOD disabled. The secondary comparison enables OOD abstention. The same target families are evaluated by PRISM-U, fixed top-k, and static privacy-aware querying.
+
+A separate development-bank check reproduced the archived 10-query AUROC and risk proxy for all three policies and the prior PRISM-U stopping metrics with OOD both off and on.
+
+The isolated run contains the frozen settings, resumable checkpoints, epoch logs, and evaluator. The pipeline writes `results.json` after all target responses have been evaluated. [Protocol](C:/Users/23K-0068/.codex/visualizations/2026/11/25/01a21129-2a07-7f23-8ea4-faaf82e30c79/fresh_seed_replication/PROTOCOL.md) · [Training log](C:/Users/23K-0068/.codex/visualizations/2026/11/25/01a21129-2a07-7f23-8ea4-faaf82e30c79/fresh_seed_replication/progress.log) · [Launcher](C:/Users/23K-0068/.codex/visualizations/2026/11/25/01a21129-2a07-7f23-8ea4-faaf82e30c79/fresh_seed_replication/run_replication.ps1)
